@@ -1,0 +1,6 @@
+{
+  "name": "BilişimPusula",
+  "description": "Ortaokul Bilişim Teknolojileri ve Yazılım Dersi Öğretmen ve Öğrenci Platformu — 36 Haftalık Maarif Modeli Planları, Yapay Zeka, Robotik Kodlama, Testler, Eğitsel Oyunlar ve Öğretmen Topluluğu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
