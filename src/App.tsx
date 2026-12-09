@@ -51,9 +51,33 @@ const STORAGE_KEYS = {
   QUOTE: 'bp_custom_quote_v1',
 };
 
+function safeGetItem(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetItem(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or privacy restrictions
+  }
+}
+
+function safeRemoveItem(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
 function loadJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = safeGetItem(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -62,7 +86,7 @@ function loadJson<T>(key: string, fallback: T): T {
 
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(() => loadJson<AuthUser | null>(STORAGE_KEYS.USER, null));
-  const [dark, setDark] = useState<boolean>(() => localStorage.getItem(STORAGE_KEYS.THEME) === 'dark');
+  const [dark, setDark] = useState<boolean>(() => safeGetItem(STORAGE_KEYS.THEME) === 'dark');
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
   const [selectedGrade, setSelectedGrade] = useState<GradeLevel>(() => user?.grade || 5);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -86,35 +110,35 @@ export default function App() {
     const root = document.documentElement;
     if (dark) root.classList.add('dark');
     else root.classList.remove('dark');
-    localStorage.setItem(STORAGE_KEYS.THEME, dark ? 'dark' : 'light');
+    safeSetItem(STORAGE_KEYS.THEME, dark ? 'dark' : 'light');
   }, [dark]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.MATERIALS, JSON.stringify(materials));
+    safeSetItem(STORAGE_KEYS.MATERIALS, JSON.stringify(materials));
   }, [materials]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+    safeSetItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
   }, [posts]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(scores));
+    safeSetItem(STORAGE_KEYS.SCORES, JSON.stringify(scores));
   }, [scores]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.QUOTE, JSON.stringify(quote));
+    safeSetItem(STORAGE_KEYS.QUOTE, JSON.stringify(quote));
   }, [quote]);
 
   const handleLogin = (loggedUser: AuthUser) => {
     setUser(loggedUser);
     if (loggedUser.grade) setSelectedGrade(loggedUser.grade);
-    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(loggedUser));
+    safeSetItem(STORAGE_KEYS.USER, JSON.stringify(loggedUser));
     setActiveView('dashboard');
   };
 
   const handleLogout = () => {
     setUser(null);
-    localStorage.removeItem(STORAGE_KEYS.USER);
+    safeRemoveItem(STORAGE_KEYS.USER);
     setMobileMenuOpen(false);
   };
 
