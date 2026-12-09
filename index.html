@@ -19,12 +19,30 @@
       (function () {
         setTimeout(function () {
           var root = document.getElementById('root');
-          if (root && root.children.length === 0) {
-            var isRawRoot = !!document.querySelector('script[src*="/src/main.tsx"]');
-            if (isRawRoot && window.location.pathname.indexOf('/docs') === -1) {
-              window.location.replace('./docs/index.html');
-            }
-          }
+          if (!root || root.children.length > 0) return;
+          var isRawRoot = !!document.querySelector('script[src*="/src/main.tsx"]');
+          if (!isRawRoot) return;
+          var path = window.location.pathname;
+          if (path.indexOf('/docs') !== -1) return;
+          var base = path.endsWith('/index.html')
+            ? path.slice(0, -10)
+            : path.endsWith('/')
+            ? path
+            : path + '/';
+          var target = base + 'docs/index.html';
+          fetch(target, { method: 'HEAD' })
+            .then(function (res) {
+              if (res.ok) {
+                window.location.replace(target);
+              } else {
+                root.innerHTML =
+                  '<div style="max-width:540px;margin:64px auto;padding:24px;font-family:system-ui,sans-serif;border:1px solid #e2e8f0;border-radius:16px;background:#ffffff;color:#0f172a">' +
+                  '<h2 style="margin:0 0 8px;font-size:20px">GitHub Pages Yayın Ayarı Gerekli</h2>' +
+                  '<p style="margin:0;font-size:14px;line-height:1.6;color:#475569">Depo kök dizinindeki dosyalar kaynak kodudur. GitHub deponuzda <b>Settings → Pages</b> bölümünden kaynağı <b>GitHub Actions</b> veya <b>Branch: main / docs</b> olarak seçin.</p>' +
+                  '</div>';
+              }
+            })
+            .catch(function () {});
         }, 800);
       })();
     </script>
