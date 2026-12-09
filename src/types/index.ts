@@ -118,9 +118,71 @@ export interface GameScoreEntry {
   date: string;
 }
 
+export type VisualDiagramType =
+  | 'hardware'
+  | 'files'
+  | 'security'
+  | 'network'
+  | 'office'
+  | 'flowchart'
+  | 'blocks'
+  | 'binary'
+  | 'spreadsheet'
+  | 'python'
+  | 'crypto'
+  | 'ai'
+  | 'robotics'
+  | 'web'
+  | 'project';
+
+export interface LessonVideoSlide {
+  title: string;
+  caption: string;
+  narration: string;
+  highlights: string[];
+  codeOrFormula?: string;
+}
+
+export interface LessonSection {
+  heading: string;
+  body: string;
+  example?: string;
+}
+
+export interface WeeklyLessonContent {
+  grade: GradeLevel;
+  week: number;
+  unit: string;
+  topic: string;
+  outcomeCode: string;
+  diagramType: VisualDiagramType;
+  introHook: string;
+  didYouKnow: string;
+  sections: LessonSection[];
+  keyTerms: { term: string; definition: string }[];
+  checkpointQuestion: string;
+  checkpointAnswer: string;
+  videoSlides: LessonVideoSlide[];
+}
+
+export interface TextbookChapter {
+  id: string;
+  grade: GradeLevel;
+  unitNumber: number;
+  title: string;
+  subtitle: string;
+  diagramType: VisualDiagramType;
+  summary: string;
+  didYouKnow: string;
+  sections: LessonSection[];
+  keyTerms: { term: string; definition: string }[];
+  reviewQuestions: { q: string; a: string }[];
+}
+
 export type ActiveView =
   | 'dashboard'
   | 'curriculum'
+  | 'textbook'
   | 'activities'
   | 'ai-workshop'
   | 'robotics'

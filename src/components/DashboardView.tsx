@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  BookMarked,
   BookOpen,
   Brain,
+  Code2,
   Cpu,
   FileCheck2,
   Gamepad2,
@@ -78,8 +80,16 @@ export default function DashboardView({
           <div className="mt-6 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => onNavigate('curriculum', selectedGrade)}
+              onClick={() => onNavigate('textbook', selectedGrade)}
               className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+            >
+              <BookMarked className="h-4 w-4" />
+              <span>Ders Kitabı & Video Anlatımlar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('curriculum', selectedGrade)}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <BookOpen className="h-4 w-4" />
               <span>{selectedGrade}. Sınıf 36 Hafta Planı</span>
@@ -235,8 +245,22 @@ export default function DashboardView({
       </section>
 
       {/* Core Modules Grid */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
+          {
+            view: 'textbook' as ActiveView,
+            title: 'Ders Kitabı & Video Anlatımlar',
+            desc: 'MEB kitap üniteleri ve 144 hafta için sesli-görüntülü, resimli konu anlatımları.',
+            icon: BookMarked,
+            meta: '5–8. Sınıf Kitap',
+          },
+          {
+            view: 'activities' as ActiveView,
+            title: 'Uygulama Örnekleri',
+            desc: 'Algoritma, Scratch, Python, Web ve Dijital Güvenlik sınıf içi yönergeleri.',
+            icon: Code2,
+            meta: 'Kod & Etkinlik',
+          },
           {
             view: 'ai-workshop' as ActiveView,
             title: 'Yapay Zeka Atölyesi',

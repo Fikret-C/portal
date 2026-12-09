@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Calendar, Download, Printer, QrCode, Search, X } from 'lucide-react';
+import { BookOpen, Calendar, Download, Film, Printer, QrCode, Search, X } from 'lucide-react';
 import { AuthUser, GradeLevel, QrPayload, WeekPlan } from '../types';
 import { CURRICULUM_GRADE_5, CURRICULUM_GRADE_6 } from '../data/curriculum56';
 import { CURRICULUM_GRADE_7, CURRICULUM_GRADE_8 } from '../data/curriculum78';
@@ -9,6 +9,7 @@ interface CurriculumViewProps {
   selectedGrade: GradeLevel;
   onSelectGrade: (grade: GradeLevel) => void;
   onShareQr: (payload: QrPayload) => void;
+  onOpenLesson?: (grade: GradeLevel, week: number) => void;
 }
 
 export default function CurriculumView({
@@ -16,6 +17,7 @@ export default function CurriculumView({
   selectedGrade,
   onSelectGrade,
   onShareQr,
+  onOpenLesson,
 }: CurriculumViewProps) {
   const [termFilter, setTermFilter] = useState<'all' | 1 | 2>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -112,6 +114,16 @@ export default function CurriculumView({
           </div>
 
           <div className="no-print flex flex-wrap items-center gap-2">
+            {onOpenLesson && (
+              <button
+                type="button"
+                onClick={() => onOpenLesson(selectedGrade, 1)}
+                className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-medium text-blue-800 hover:bg-blue-100 whitespace-nowrap dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200"
+              >
+                <Film className="h-4 w-4" />
+                <span>Ders Kitabı & Anlatımlar</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleDownloadAnnualPlanDoc}
@@ -272,13 +284,25 @@ export default function CurriculumView({
                     </div>
                   </td>
                   <td className="no-print px-4 py-3.5 text-right align-top whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => setActiveWeek(w)}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                    >
-                      Ders Planı
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      {onOpenLesson && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenLesson(selectedGrade, w.week)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                        >
+                          <Film className="h-3.5 w-3.5" />
+                          <span>Anlatım</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setActiveWeek(w)}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      >
+                        Ders Planı
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -368,6 +392,20 @@ export default function CurriculumView({
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+              {onOpenLesson && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const weekNum = activeWeek.week;
+                    setActiveWeek(null);
+                    onOpenLesson(selectedGrade, weekNum);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200"
+                >
+                  <Film className="h-4 w-4" />
+                  <span>Video & Resimli Anlatımı Aç</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() =>

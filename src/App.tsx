@@ -1,5 +1,6 @@
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   Brain,
   ChevronRight,
@@ -34,6 +35,7 @@ import { INITIAL_FORUM_POSTS, INITIAL_MATERIALS } from './data/community';
 import AuthScreen from './components/AuthScreen';
 import DashboardView from './components/DashboardView';
 import CurriculumView from './components/CurriculumView';
+import TextbookView from './components/TextbookView';
 import ActivitiesView from './components/ActivitiesView';
 import AiWorkshopView from './components/AiWorkshopView';
 import RoboticsLabView from './components/RoboticsLabView';
@@ -89,6 +91,7 @@ export default function App() {
   const [dark, setDark] = useState<boolean>(() => safeGetItem(STORAGE_KEYS.THEME) === 'dark');
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
   const [selectedGrade, setSelectedGrade] = useState<GradeLevel>(() => user?.grade || 5);
+  const [lessonTargetWeek, setLessonTargetWeek] = useState<number>(1);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [quote, setQuote] = useState<DailyQuote>(() =>
@@ -142,8 +145,9 @@ export default function App() {
     setMobileMenuOpen(false);
   };
 
-  const navigate = (view: ActiveView, grade?: GradeLevel) => {
+  const navigate = (view: ActiveView, grade?: GradeLevel, week?: number) => {
     if (grade) setSelectedGrade(grade);
+    if (week) setLessonTargetWeek(week);
     setActiveView(view);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -202,6 +206,7 @@ export default function App() {
   const sidebarItems: { id: ActiveView; label: string; icon: typeof Home }[] = [
     { id: 'dashboard', label: 'Ana Sayfa', icon: Home },
     { id: 'curriculum', label: '36 Hafta Planlar', icon: BookOpen },
+    { id: 'textbook', label: 'Ders Kitabı & Anlatımlar', icon: BookMarked },
     { id: 'activities', label: 'Uygulama Örnekleri', icon: Code2 },
     { id: 'ai-workshop', label: 'Yapay Zeka Atölyesi', icon: Brain },
     { id: 'robotics', label: 'Robotik Kodlama', icon: Cpu },
@@ -239,7 +244,7 @@ export default function App() {
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
             {[
               { id: 'dashboard', label: 'Genel Bakış' },
-              { id: 'curriculum', label: 'Sınıf Müfredatı' },
+              { id: 'curriculum', label: 'Sınıf Müfredatı', match: ['curriculum', 'textbook', 'activities'] },
               { id: 'ai-workshop', label: 'YZ & Robotik', match: ['ai-workshop', 'robotics'] },
               { id: 'tests', label: 'Sınav & Oyun', match: ['tests', 'games'] },
               { id: 'community', label: 'Topluluk', match: ['community', 'forum'] },
@@ -435,6 +440,17 @@ export default function App() {
               selectedGrade={selectedGrade}
               onSelectGrade={setSelectedGrade}
               onShareQr={setQrPayload}
+              onOpenLesson={(g, w) => navigate('textbook', g, w)}
+            />
+          )}
+
+          {activeView === 'textbook' && (
+            <TextbookView
+              selectedGrade={selectedGrade}
+              onSelectGrade={setSelectedGrade}
+              initialWeek={lessonTargetWeek}
+              onShareQr={setQrPayload}
+              onOpenPlan={(g) => navigate('curriculum', g)}
             />
           )}
 
