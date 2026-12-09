@@ -26,6 +26,12 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const rootAssets = path.resolve(__dirname, 'assets');
+          const builtAssets = path.resolve(distDir, 'assets');
+          if (fs.existsSync(builtAssets)) {
+            fs.rmSync(rootAssets, {recursive: true, force: true});
+            fs.cpSync(builtAssets, rootAssets, {recursive: true, force: true});
+          }
           const docsDir = path.resolve(__dirname, 'docs');
           if (fs.existsSync(distDir)) {
             fs.rmSync(docsDir, {recursive: true, force: true});
@@ -34,6 +40,15 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          entryFileNames: 'assets/app.js',
+          chunkFileNames: 'assets/[name].js',
+          assetFileNames: 'assets/[name][extname]',
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
